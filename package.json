@@ -1,0 +1,17 @@
+{
+  "name": "soile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test tests/worker.test.js",
+    "test:browser": "playwright test",
+    "worker:check": "wrangler deploy --dry-run --config worker/wrangler.toml",
+    "worker:deploy": "node scripts/check-deploy.js && wrangler deploy --config worker/wrangler.toml"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "wrangler": "4.171.0"
+  }
+}

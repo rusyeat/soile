@@ -1,44 +1,56 @@
 <!DOCTYPE html>
-<html lang="kk">
+<html lang="kk" data-theme="light" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Söile</title>
+<meta name="description" content="Söile — қазақша, орысша және ағылшынша мәтінді тыңдау және MP3 жасау.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F6F4ED;--fg:#282922;--ac:#C44C2D;--card:#FFFDF8;--line:#DAD6C8;--mut:#6B6A5E;--acfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1F1F1A;--fg:#F1EEE4;--card:#2A2A24;--line:#44443B;--mut:#A9A79A;--ac:#E2694A;--acfg:#1F1F1A}}
 :root[data-theme="dark"]{--bg:#1F1F1A;--fg:#F1EEE4;--card:#2A2A24;--line:#44443B;--mut:#A9A79A;--ac:#E2694A;--acfg:#1F1F1A}
 *{box-sizing:border-box}
-html,body{margin:0;overflow-x:hidden}
+html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","DejaVu Sans",Arial,sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 8px}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 8px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .logo{font-weight:700;font-size:20px;color:var(--ac);letter-spacing:.5px}
 h1{margin:4px 0 2px;font-size:clamp(26px,5vw,40px);line-height:1.15}
 .sub{margin:0;color:var(--mut)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+main>*{min-width:0}
 @media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-textarea{width:100%;min-height:340px;resize:vertical;border:0;outline:0;background:transparent;color:var(--fg);font:inherit;font-size:18px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.editor{display:flex;flex-direction:column}
+textarea{width:100%;min-height:360px;flex:1;resize:vertical;border:0;background:transparent;color:var(--fg);font:inherit;font-size:18px;line-height:1.6}
+textarea:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:3px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.sp{justify-content:space-between}
 button,select,.fbtn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;max-width:100%}
 button:disabled{opacity:.45;cursor:not-allowed}
+button,.fbtn{transition:background .15s,transform .15s;min-height:44px}
+button:not(:disabled):hover,.fbtn:hover{background:var(--bg);transform:translateY(-1px)}
+button:not(:disabled):active,.fbtn:active{transform:translateY(1px)}
 button.pri{background:var(--ac);border-color:var(--ac);color:var(--acfg);font-weight:600}
 button:focus-visible,select:focus-visible,input:focus-visible,.fbtn:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 label.l{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 select{width:100%}
 .val{float:right;color:var(--fg);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--ac)}
-.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0;overflow-wrap:anywhere}
 .warn{background:rgba(196,76,45,.12);border:1px solid var(--ac);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
 .cnt{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}.cnt.max{color:var(--ac);font-weight:700}
-.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 16px 12px;border-top:1px solid var(--line);margin-top:16px}
-.bar>div{max-width:1120px;margin:0 auto}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 24px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:20px}
+.bar>div{max-width:1152px;margin:0 auto}
 .prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
 .prog i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
 #st{font-size:14px;color:var(--mut)}
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:520px){.wrap{padding:20px 16px 8px}.card{padding:14px}.bar{position:static;padding-left:16px;padding-right:16px}textarea{min-height:280px}header>div:last-child{width:100%}h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -49,8 +61,9 @@ input[type=range]{width:100%;accent-color:var(--ac)}
  <select id="ui"><option value="kk">Қазақша</option><option value="ru">Русский</option><option value="en">English</option></select></div>
 </header>
 <main>
- <section class="card" aria-label="editor">
-  <textarea id="txt" maxlength="12000" spellcheck="false"></textarea>
+ <section class="card editor">
+  <label class="l" for="txt" data-i="text" style="margin-top:0"></label>
+  <textarea id="txt" spellcheck="false" aria-describedby="cnt privacy"></textarea>
   <div class="row sp" style="margin-top:8px">
    <div class="row">
     <button id="sample" data-i="sample"></button>
@@ -60,6 +73,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
    </div>
    <span class="cnt" id="cnt"></span>
   </div>
+  <p class="note" id="privacy" data-i="privacy"></p>
  </section>
  <aside class="card" aria-label="voice">
   <label class="l" for="tl" data-i="tl" style="margin-top:0"></label>
@@ -71,19 +85,20 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   <label class="l" for="rate"><span data-i="rate"></span><b class="val" id="rv"></b></label>
   <input id="rate" type="range" min="0.5" max="2" step="0.1">
   <label class="l" for="pitch"><span data-i="pitch"></span><b class="val" id="pv"></b></label>
-  <input id="pitch" type="range" min="0.5" max="2" step="0.1">
+  <input id="pitch" type="range" min="0.5" max="1.5" step="0.1">
   <label class="l" for="vol"><span data-i="vol"></span><b class="val" id="vv"></b></label>
   <input id="vol" type="range" min="0" max="100" step="1">
   <p class="note" data-i="pnote"></p>
   <div class="row" style="margin-top:10px"><button id="reset" data-i="reset"></button></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-  <label class="l" for="sv" data-i="svoice"></label>
+  <label class="l" for="sv"><span data-i="svoice"></span> · Azure F0</label>
   <select id="sv"></select>
+  <button id="retry" data-i="retry" style="margin-top:8px" hidden></button>
   <p class="note" id="en"></p>
   <div class="row" style="margin-top:10px"><button id="mk" data-i="make"></button><button id="mc" hidden data-i="cancel"></button></div>
   <p class="note" id="mm" role="status" aria-live="polite"></p>
   <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
-  <a id="dl" class="fbtn" download="soile.mp3" style="display:none;margin-top:8px;text-decoration:none" data-i="dl"></a>
+  <a id="dl" class="fbtn" download="soile.mp3" hidden style="margin-top:8px;text-decoration:none" data-i="dl"></a>
  </aside>
 </main>
 </div>
@@ -95,128 +110,10 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   <button id="bs" data-i="stop"></button>
   <button id="bx" data-i="replay"></button>
  </div>
- <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pg"><i id="pgi"></i></div>
+ <div class="prog" role="progressbar" aria-label="Playback" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pg"><i id="pgi"></i></div>
  <div id="st" role="status" aria-live="polite"></div>
 </div></div>
 <script src="config.js"></script>
-<script>
-const LIMIT=12000,MAX=200;
-const T={
-kk:{title:"Мәтінге дауыс беріңіз",sub:"Жазыңыз. Дауысты таңдаңыз. Тыңдаңыз",ui:"Интерфейс тілі",tl:"Дыбыстау тілі",voice:"Дауыс",rate:"Жылдамдық",pitch:"Дауыс биіктігі",vol:"Дыбыс деңгейі",reset:"Баптауларды тастау",listen:"Тыңдау",pause:"Кідірту",resume:"Жалғастыру",stop:"Тоқтату",replay:"Қайта тыңдау",make:"Аудиофайл жасау",sample:"Мысал мәтін",clear:"Тазалау",restore:"Қалпына келтіру",upload:".txt жүктеу",ph:"Мәтінді осы жерге жазыңыз немесе қойыңыз…",empty:"Алдымен мәтін енгізіңіз.",noVoice:"Дауыс табылмады",noVoiceMsg:"Бұл тілге арналған дауыс құрылғыңызда жоқ. Басқа тілдің дауысына автоматты түрде ауыстырмаймыз — қаласаңыз, дыбыстау тілін өзіңіз таңдаңыз.",idle:"Дайын",speaking:"Оқылып жатыр…",paused:"Кідіртілді",done:"Аяқталды",error:"Қате: ",loadV:"Дауыстар жүктелуде…",unsup:"Бұл браузер сөйлеуді синтездеуді қолдамайды.",tooLong:"Мәтін 12 000 таңбамен шектелді.",notUtf:"Файл UTF-8 емес сияқты, таңбалар бұрмалануы мүмкін.",bigFile:"Файл тым үлкен (ең көбі 200 КБ).",pnote:"Кейбір дауыстар (әсіресе онлайн) биіктік пен жылдамдықты елемеуі мүмкін — бұл браузер мен дауысқа байланысты.",gender:"Браузер дауыстың жынысын хабарламайды: жүйедегі атауын ғана көрсетеміз.",mp3off:"MP3 жасау үшін серверлік TTS қозғалтқышы қажет. Ол әлі қосылмаған, сондықтан бұл әрекет қолжетімсіз. «Тыңдау» браузер дауысымен жұмыс істейді.",cleared:"Мәтін тазаланды. «Қалпына келтіру» батырмасы бар.",part:"бөлім",svoice:"Серверлік дауыс",cancel:"Болдырмау",dl:"MP3 жүктеп алу",busy:"Аудио жасалып жатыр…",srvErr:"Аудио жасалмады: ",limitErr:"Лимит таусылды, кейінірек қайталаңыз.",badAudio:"Сервер дұрыс аудио қайтармады.",okAudio:"Аудио дайын. Тыңдап, жүктеп алуға болады.",noSrvVoice:"Бұл қозғалтқышта таңдалған тілге дауыс жоқ.",cancelled:"Болдырылмады.",aNote:"Azure: жылдамдық, биіктік және дыбыс деңгейі MP3-ке енгізіледі. Мәтін серверге тек батырманы басқанда жіберіледі.",srvDown:"Сервер қолжетімсіз."},
-ru:{title:"Мәтінге дауыс беріңіз",sub:"Жазыңыз. Дауысты таңдаңыз. Тыңдаңыз",ui:"Язык интерфейса",tl:"Язык озвучивания",voice:"Голос",rate:"Скорость",pitch:"Высота голоса",vol:"Громкость",reset:"Сбросить настройки",listen:"Прослушать",pause:"Пауза",resume:"Продолжить",stop:"Стоп",replay:"Ещё раз",make:"Создать аудиофайл",sample:"Пример текста",clear:"Очистить",restore:"Восстановить",upload:"Загрузить .txt",ph:"Введите или вставьте текст…",empty:"Сначала введите текст.",noVoice:"Голос не найден",noVoiceMsg:"На вашем устройстве нет голоса для этого языка. Мы не подменяем его голосом другого языка — при желании выберите язык озвучивания сами.",idle:"Готово к запуску",speaking:"Идёт озвучивание…",paused:"На паузе",done:"Озвучивание завершено",error:"Ошибка: ",loadV:"Загрузка голосов…",unsup:"Этот браузер не поддерживает синтез речи.",tooLong:"Текст обрезан до 12 000 символов.",notUtf:"Похоже, файл не в UTF-8, символы могут быть искажены.",bigFile:"Файл слишком большой (максимум 200 КБ).",pnote:"Некоторые голоса (особенно онлайн-голоса) могут игнорировать высоту и скорость — это зависит от браузера и голоса.",gender:"Браузер не сообщает пол голоса: показываем только название из системы.",mp3off:"Для создания MP3 нужен серверный TTS-движок. Он пока не подключён, поэтому действие недоступно. «Прослушать» работает на голосах браузера.",cleared:"Текст очищен. Его можно восстановить.",part:"часть",svoice:"Серверный голос",cancel:"Отменить",dl:"Скачать MP3",busy:"Создаём аудио…",srvErr:"Не удалось создать аудио: ",limitErr:"Лимит исчерпан, попробуйте позже.",badAudio:"Сервер вернул некорректное аудио.",okAudio:"Аудио готово. Можно прослушать и скачать.",noSrvVoice:"У этого движка нет голоса для выбранного языка.",cancelled:"Отменено.",aNote:"Azure: скорость, высота и громкость записываются в MP3. Текст уходит на сервер только после нажатия кнопки.",srvDown:"Сервер недоступен."},
-en:{title:"Мәтінге дауыс беріңіз",sub:"Жазыңыз. Дауысты таңдаңыз. Тыңдаңыз",ui:"Interface language",tl:"Speech language",voice:"Voice",rate:"Speed",pitch:"Pitch",vol:"Volume",reset:"Reset settings",listen:"Listen",pause:"Pause",resume:"Resume",stop:"Stop",replay:"Replay",make:"Create audio file",sample:"Sample text",clear:"Clear",restore:"Restore",upload:"Upload .txt",ph:"Type or paste your text here…",empty:"Enter some text first.",noVoice:"No voice found",noVoiceMsg:"Your device has no voice for this language. We never swap in a voice of another language — choose a different speech language yourself if you wish.",idle:"Ready",speaking:"Speaking…",paused:"Paused",done:"Finished",error:"Error: ",loadV:"Loading voices…",unsup:"This browser doesn’t support speech synthesis.",tooLong:"Text was trimmed to 12,000 characters.",notUtf:"The file doesn’t look like UTF-8; characters may be garbled.",bigFile:"File is too large (200 KB max).",pnote:"Some voices (especially online ones) may ignore pitch and speed — it depends on the browser and the voice.",gender:"The browser doesn’t report voice gender: we only show the system’s voice name.",mp3off:"Creating MP3 needs a server-side TTS engine. It isn’t connected yet, so this action is unavailable. “Listen” uses your browser’s voices.",cleared:"Text cleared. You can restore it.",part:"part",svoice:"Server voice",cancel:"Cancel",dl:"Download MP3",busy:"Creating audio…",srvErr:"Could not create audio: ",limitErr:"Limit reached, please try later.",badAudio:"The server returned invalid audio.",okAudio:"Audio is ready. You can play and download it.",noSrvVoice:"This engine has no voice for the selected language.",cancelled:"Cancelled.",aNote:"Azure: speed, pitch and volume are baked into the MP3. Text is sent to the server only when you press the button.",srvDown:"Server unavailable."}};
-const SAMPLE={"kk-KZ":"Сәлем! Қазақстан — кең байтақ ел.\nӘріптер: ә, ғ, қ, ң, ө, ұ, ү, һ, і.\nБүгін 2026 жылғы 6 желтоқсан, температура +5 градус.","ru-RU":"Здравствуйте! Казахстан — огромная страна.\nСегодня 6 декабря 2026 года, температура +5 градусов.\nЭто пример текста для озвучивания.","en-US":"Hello! Kazakhstan is a vast country.\nToday is December 6, 2026, and the temperature is 5 degrees.\nThis is a sample text for speech."};
-const $=id=>document.getElementById(id);
-const S={ui:(navigator.language||"").slice(0,2)==="ru"?"ru":(navigator.language||"").slice(0,2)==="en"?"en":"kk",tl:"kk-KZ",rate:1,pitch:1,vol:100,voice:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem("soile")||"{}"))}catch(e){}
-if(!T[S.ui])S.ui="kk";
-const save=()=>{try{localStorage.setItem("soile",JSON.stringify(S))}catch(e){}};
-const t=k=>T[S.ui][k]||k;
-const ok="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
-let voices=[],state="idle",run=0,q=[],qi=0,undo="",st=["idle",""],loaded=false;
-function setSt(k,a){st=[k,a||""];$("st").textContent=t(k)+(a||"")}
-function prog(p){$("pgi").style.width=Math.round(p*100)+"%";$("pg").setAttribute("aria-valuenow",Math.round(p*100))}
-function cnt(){const n=Array.from($("txt").value).length;const e=$("cnt");e.textContent=n.toLocaleString("en-US").replace(/,/g," ")+" / 12 000";e.className="cnt"+(n>=LIMIT?" max":"")}
-function i18n(){document.documentElement.lang=S.ui;$("ui").value=S.ui;$("tl").value=S.tl;
- document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
- $("txt").placeholder=t("ph");$("txt").lang=S.tl.slice(0,2);cnt();vlist();svlist();setSt(st[0],st[1])}
-function match(v){return v.lang.replace("_","-").toLowerCase().split("-")[0]===S.tl.slice(0,2)}
-function vlist(){const sel=$("voice"),m=$("vmsg");sel.innerHTML="";
- if(!ok){m.hidden=false;m.textContent=t("unsup");sel.disabled=true;return}
- const list=voices.filter(match);
- if(!list.length){const o=document.createElement("option");o.textContent=loaded?t("noVoice"):t("loadV");sel.appendChild(o);sel.disabled=true;
-  m.hidden=!loaded;m.textContent=t("noVoiceMsg");return}
- sel.disabled=false;m.hidden=true;
- list.forEach(v=>{const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o)});
- const sv=S.voice[S.tl];sel.value=list.some(v=>v.voiceURI===sv)?sv:(list.find(v=>v.lang.replace("_","-").toLowerCase()===S.tl.toLowerCase())||list.find(v=>v.default)||list[0]).voiceURI}
-function curVoice(){const l=voices.filter(match);return l.find(v=>v.voiceURI===$("voice").value)||null}
-function loadV(){if(!ok)return;voices=speechSynthesis.getVoices();if(voices.length)loaded=true;vlist();ctl()}
-function sliders(){$("rate").value=S.rate;$("pitch").value=S.pitch;$("vol").value=S.vol;
- $("rv").textContent=(+S.rate).toFixed(1)+"×";$("pv").textContent=(+S.pitch).toFixed(1);$("vv").textContent=S.vol+"%"}
-function chunks(text){const out=[];
- const pack=(s,buf)=>{s=s.trim();if(!s)return buf;
-  if(Array.from(s).length>MAX){if(buf){out.push(buf);buf=""}
-   let c="";for(const w of s.split(/\s+/)){const cw=Array.from(w);
-    if(cw.length>MAX){if(c){out.push(c);c=""}for(let i=0;i<cw.length;i+=MAX)out.push(cw.slice(i,i+MAX).join(""));continue}
-    if(Array.from(c).length+cw.length+1>MAX){out.push(c);c=w}else c=c?c+" "+w:w}
-   return c}
-  if(Array.from(buf).length+Array.from(s).length+1>MAX){out.push(buf);return s}
-  return buf?buf+" "+s:s};
- for(const p of text.replace(/\r/g,"").split(/\n+/)){if(!p.trim())continue;
-  let buf="";for(const s of (p.match(/[^.!?…]+[.!?…]*["»”’)]*\s*/g)||[p]))buf=pack(s,buf);
-  if(buf)out.push(buf)}
- return out}
-function ctl(){const act=state==="speaking"||state==="paused",has=$("txt").value.trim().length>0;
- $("bl").disabled=act||!ok;$("bp").disabled=state!=="speaking";$("br").disabled=state!=="paused";$("bs").disabled=!act;$("bx").disabled=!has||!ok}
-function next(id,total,doneLen){if(id!==run)return;
- if(qi>=q.length){state="done";prog(1);setSt("done");ctl();return}
- const u=new SpeechSynthesisUtterance(q[qi]);u.lang=S.tl;const v=curVoice();if(v)u.voice=v;
- u.rate=+S.rate;u.pitch=+S.pitch;u.volume=S.vol/100;
- u.onend=()=>{if(id!==run)return;doneLen+=q[qi].length;qi++;prog(doneLen/total);next(id,total,doneLen)};
- u.onerror=e=>{if(id!==run||e.error==="canceled"||e.error==="interrupted")return;run++;speechSynthesis.cancel();state="idle";setSt("error",e.error);ctl()};
- speechSynthesis.speak(u)}
-function start(){const text=$("txt").value.trim();
- if(!ok){setSt("unsup");return}
- if(!text){setSt("empty");return}
- if(!curVoice()){vlist();$("vmsg").hidden=false;$("vmsg").textContent=t("noVoiceMsg");setSt("noVoice");return}
- speechSynthesis.cancel();run++;q=chunks(text);qi=0;state="speaking";prog(0);
- setSt("speaking");ctl();const id=run;
- setTimeout(()=>next(id,q.reduce((a,c)=>a+c.length,0)||1,0),60)}
-function stop(){run++;if(ok)speechSynthesis.cancel();state="idle";prog(0);setSt("idle");ctl()}
-$("bl").onclick=start;$("bx").onclick=start;$("bs").onclick=stop;
-$("bp").onclick=()=>{speechSynthesis.pause();state="paused";setSt("paused");ctl()};
-$("br").onclick=()=>{speechSynthesis.resume();state="speaking";setSt("speaking");ctl()};
-$("ui").onchange=e=>{S.ui=e.target.value;save();i18n()};
-$("tl").onchange=e=>{S.tl=e.target.value;save();if(state!=="idle")stop();vlist();svlist()};
-$("voice").onchange=e=>{S.voice[S.tl]=e.target.value;save()};
-for(const k of["rate","pitch","vol"])$(k).oninput=e=>{S[k]=+e.target.value;save();sliders()};
-$("reset").onclick=()=>{S.rate=1;S.pitch=1;S.vol=100;save();sliders()};
-$("txt").oninput=()=>{cnt();ctl()};
-$("sample").onclick=()=>{$("txt").value=SAMPLE[S.tl];cnt();ctl()};
-$("clear").onclick=()=>{const v=$("txt").value;if(!v)return;undo=v;$("txt").value="";$("restore").hidden=false;stop();cnt();ctl();setSt("cleared")};
-$("restore").onclick=()=>{$("txt").value=undo;undo="";$("restore").hidden=true;cnt();ctl();setSt("idle")};
-$("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
- if(f.size>200000){setSt("bigFile");return}
- const r=new FileReader();r.onload=()=>{let s=String(r.result);let a=Array.from(s);
-  if(s.includes("\uFFFD")){setSt("notUtf")}
-  if(a.length>LIMIT){s=a.slice(0,LIMIT).join("");setSt("tooLong")}
-  $("txt").value=s;cnt();ctl()};r.readAsText(f,"UTF-8")};
-
-const API=(window.SOILE_API||"").replace(/\/$/,"");
-let SV=[],mkId=0,mkCtl=null,mkUrl="";
-async function loadSV(){if(API){try{const r=await fetch(API+"/api/voices");if(!r.ok)throw 0;SV=(await r.json()).voices||[]}catch(e){SV=null}}svlist()}
-function svlist(){const sel=$("sv"),eng="azure",mk=$("mk"),mm=$("mm");sel.innerHTML="";
- $("en").textContent=t("aNote");
- const off=m=>{const o=document.createElement("option");o.textContent=m;sel.appendChild(o);sel.disabled=true;mk.disabled=true;mm.textContent=m};
- if(!API){off(t("mp3off"));return}
- if(SV===null){off(t("srvDown"));return}
- const list=SV.filter(v=>v.engine===eng&&v.lang===S.tl);
- if(!list.length){off(t("noSrvVoice"));return}
- for(const v of list){const o=document.createElement("option");o.value=v.id;o.textContent=v.name+(v.gender?" · "+v.gender:"");sel.appendChild(o)}
- sel.disabled=false;mk.disabled=!!mkCtl;if(!mkCtl)mm.textContent=""}
-function resetAudio(){if(mkUrl)URL.revokeObjectURL(mkUrl);mkUrl="";const a=$("au");a.pause();a.removeAttribute("src");a.hidden=true;$("dl").style.display="none";$("dl").removeAttribute("href")}
-async function make(){const text=$("txt").value.trim(),eng="azure";
- if(!text){$("mm").textContent=t("empty");return}
- const id=++mkId;mkCtl=new AbortController();resetAudio();
- $("mk").disabled=true;$("mc").hidden=false;$("mm").textContent=t("busy");
- try{
-  const r=await fetch(API+"/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},signal:mkCtl.signal,
-   body:JSON.stringify({text,lang:S.tl,engine:eng,voice:$("sv").value,rate:+S.rate,pitch:+S.pitch,volume:S.vol})});
-  if(id!==mkId)return;
-  if(!r.ok){let m="";try{m=(await r.json()).error||""}catch(e){}throw new Error(r.status===429?t("limitErr"):(m||"HTTP "+r.status))}
-  const b=await r.blob();if(id!==mkId)return;
-  if(!b.size||!/audio/.test(b.type))throw new Error(t("badAudio"));
-  const url=URL.createObjectURL(b),a=$("au");
-  await new Promise((res,rej)=>{a.onloadedmetadata=res;a.onerror=()=>rej(new Error(t("badAudio")));a.src=url});
-  if(id!==mkId){URL.revokeObjectURL(url);return}
-  mkUrl=url;a.hidden=false;
-  $("dl").href=url;$("dl").style.display="inline-block";$("mm").textContent=t("okAudio");
- }catch(e){if(id!==mkId||e.name==="AbortError")return;$("mm").textContent=t("srvErr")+e.message}
- finally{if(id===mkId){mkCtl=null;$("mc").hidden=true;$("mk").disabled=false}}}
-$("mk").onclick=make;
-$("mc").onclick=()=>{mkId++;if(mkCtl)mkCtl.abort();mkCtl=null;$("mc").hidden=true;$("mk").disabled=false;$("mm").textContent=t("cancelled")};
-sliders();i18n();ctl();setSt("idle");loadSV();
-if(ok){loadV();speechSynthesis.onvoiceschanged=loadV;setTimeout(()=>{loaded=true;loadV()},1500)}
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
