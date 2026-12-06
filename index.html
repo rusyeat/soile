@@ -60,6 +60,8 @@ input[type=range]{width:100%;accent-color:var(--ac)}
  <div style="min-width:170px"><label class="l" for="ui" data-i="ui" style="margin-top:0"></label>
  <select id="ui"><option value="kk">Қазақша</option><option value="ru">Русский</option><option value="en">English</option></select></div>
 </header>
+<p id="personalNote" class="note" hidden></p>
+<form id="logoutForm" action="/logout" method="post" hidden><button type="submit">Шығу</button></form>
 <main>
  <section class="card editor">
   <label class="l" for="txt" data-i="text" style="margin-top:0"></label>
@@ -91,13 +93,14 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   <p class="note" data-i="pnote"></p>
   <div class="row" style="margin-top:10px"><button id="reset" data-i="reset"></button></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-  <label class="l" for="sv"><span data-i="svoice"></span> · Azure F0</label>
+  <label class="l" for="sv"><span data-i="svoice"></span> · <span id="engineName">Azure F0</span></label>
   <select id="sv"></select>
   <button id="retry" data-i="retry" style="margin-top:8px" hidden></button>
   <p class="note" id="en"></p>
   <div class="row" style="margin-top:10px"><button id="mk" data-i="make"></button><button id="mc" hidden data-i="cancel"></button></div>
   <p class="note" id="mm" role="status" aria-live="polite"></p>
   <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
+  <p id="attribution" class="note" hidden>Generated with elevenlabs.io</p>
   <a id="dl" class="fbtn" download="soile.mp3" hidden style="margin-top:8px;text-decoration:none" data-i="dl"></a>
  </aside>
 </main>

@@ -1,0 +1,29 @@
+name = "soile-personal"
+main = "index.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+MAX_CREDITS = "10000"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 0.1
+invocation_logs = false
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "6ee70efb2fba41adb35e23f31f8b7653"

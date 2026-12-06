@@ -16,7 +16,7 @@ export function makeSsml(text, options) {
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}"><voice name="${escapeXml(voice)}"><prosody rate="${change(rate)}" pitch="${change(pitch)}" volume="${volume}">${paragraphs}</prosody></voice></speak>`;
 }
 
-async function readJson(request) {
+export async function readJson(request) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) throw new ApiError(415, "JSON_REQUIRED");
   const length = request.headers.get("content-length");
   if (length !== null && (!/^\d+$/.test(length) || +length > MAX_BODY)) throw new ApiError(413, "REQUEST_TOO_LARGE");

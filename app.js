@@ -9,6 +9,13 @@ T.ru.decodeMissing = "Этот браузер не поддерживает пр
 T.en.decodeMissing = "This browser cannot validate MP3 audio. Audio file generation is disabled.";
 
 const $ = id => document.getElementById(id);
+const ENGINE = window.SOILE_ENGINE === "elevenlabs" ? "elevenlabs" : "azure";
+const personal = ENGINE === "elevenlabs";
+if (personal) {
+  Object.assign(T.kk, {aNote:"Eleven v3: жылдамдық пен биіктік қолданылмайды. Дыбыс деңгейі тек ойнатуға әсер етеді. Мәтін генерация батырмасын басқанда ElevenLabs-ке жіберіледі.",privacy:"Мәтін бұл құрылғыда сақталмайды. MP3 жасағанда ғана ElevenLabs-ке жіберіледі.",personal:"Тек өзіңізге арналған жабық нұсқа · Коммерциялық емес қолдану · Ең көбі 10 000 кредит.",credits:"Қалған кредит: ",creditLimit:"Қалған кредит мәтінге жетпейді. Мәтінді қысқартыңыз.",freeRequired:"ElevenLabs Free тарифі және қосымша төлемнің өшірілуі қажет."});
+  Object.assign(T.ru, {aNote:"Eleven v3: скорость и высота не применяются. Громкость влияет только на воспроизведение. Текст отправляется в ElevenLabs после нажатия генерации.",privacy:"Текст не сохраняется на устройстве. Отправляется в ElevenLabs только при создании MP3.",personal:"Личная закрытая версия · Некоммерческое использование · Не более 10 000 кредитов.",credits:"Осталось кредитов: ",creditLimit:"На этот текст не хватает кредитов. Сократите его.",freeRequired:"Нужен тариф ElevenLabs Free с отключёнными дополнительными списаниями."});
+  Object.assign(T.en, {aNote:"Eleven v3: speed and pitch are not applied. Volume affects playback only. Text is sent to ElevenLabs when you click generate.",privacy:"Your text is not saved on this device. Sent to ElevenLabs only when you create an MP3.",personal:"Personal private version · Non-commercial use · Maximum 10,000 credits.",credits:"Remaining credits: ",creditLimit:"Not enough credits for this text. Shorten it.",freeRequired:"ElevenLabs Free with overage billing disabled is required."});
+}
 const S = { ui: T[(navigator.language || "").slice(0, 2)] ? navigator.language.slice(0, 2) : "kk", tl:"kk-KZ", rate:1, pitch:1, vol:100, voice:{}, serverVoice:{} };
 const clamp = (value, min, max, fallback) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 try {
@@ -31,6 +38,7 @@ let browserVoices = [], voicesLoaded = false, voicePolls = 0;
 let state = "idle", run = 0, speech = null, currentUtterance = null, status = ["idle", ""], undo = "", fileRun = 0;
 let serverVoices = [], voiceState = "loading", voiceRequest = 0, voiceController = null;
 let generation = null, generationId = 0, audioUrl = "", serverStatus = ["", ""];
+let remaining = null;
 const API = (() => {
   try {
     if (!window.SOILE_API) return "";
@@ -78,7 +86,7 @@ function renderBrowserVoices() {
 }
 function renderServerVoices() {
   const select = $("sv"), list = serverVoices.filter(v => v.lang === S.tl); select.replaceChildren();
-  $("en").textContent = t("aNote");
+  $("en").textContent = t("aNote") + (personal && remaining !== null ? " " + t("credits") + remaining.toLocaleString("en-US") : "");
   $("retry").hidden = !API || !["error", "ready"].includes(voiceState);
   if (!API || voiceState !== "ready" || !list.length) {
     const key = !API ? "mp3off" : voiceState === "loading" ? "loadV" : voiceState === "error" ? "srvDown" : "noSrvVoice";
@@ -95,6 +103,10 @@ function renderServerVoices() {
 function localize() {
   document.documentElement.lang = S.ui; $("ui").value = S.ui; $("tl").value = S.tl;
   document.querySelectorAll("[data-i]").forEach(e => e.textContent = t(e.dataset.i));
+  $("engineName").textContent = personal ? "Eleven v3" : "Azure F0";
+  $("personalNote").hidden = !personal; $("personalNote").textContent = personal ? t("personal") : "";
+  $("logoutForm").hidden = !personal;
+  if (personal) { $("rate").disabled = true; $("pitch").disabled = true; $("personalNote").style.marginBottom = "14px"; }
   $("txt").placeholder = t("ph"); $("txt").lang = S.tl;
   $("pg").setAttribute("aria-label", t("listen")); document.title = "Söile · Мәтінге дауыс беріңіз";
   renderBrowserVoices(); setServerStatus(...serverStatus); renderServerVoices(); setStatus(...status); count();
@@ -120,7 +132,8 @@ async function loadServerVoices() {
     const data = await response.json();
     if (!Array.isArray(data.voices)) throw new Error("INVALID_VOICES");
     if (id !== voiceRequest) return;
-    serverVoices = data.voices.filter(v => v.engine === "azure" && LANGUAGES.includes(v.lang) && typeof v.id === "string" && typeof v.name === "string");
+    serverVoices = data.voices.filter(v => v.engine === ENGINE && LANGUAGES.includes(v.lang) && typeof v.id === "string" && typeof v.name === "string");
+    remaining = Number.isFinite(data.remaining) ? data.remaining : null;
     voiceState = "ready";
   } catch { if (id !== voiceRequest) return; serverVoices = []; voiceState = "error"; }
   finally { clearTimeout(timer); if (id === voiceRequest) { voiceController = null; renderServerVoices(); } }
@@ -178,6 +191,7 @@ $("br").onclick = () => {
 function resetAudio() {
   const audio = $("au"); audio.pause(); audio.hidden = true; audio.removeAttribute("src"); audio.load();
   $("dl").hidden = true; $("dl").removeAttribute("href");
+  $("attribution").hidden = true;
   if (audioUrl) URL.revokeObjectURL(audioUrl); audioUrl = "";
 }
 function cancelGeneration(show = true) {
@@ -189,6 +203,8 @@ function cancelGeneration(show = true) {
   resetAudio(); if (show) setServerStatus("cancelled"); controls();
 }
 function serverError(code) {
+  if (code === "CREDIT_LIMIT") return t("creditLimit");
+  if (code === "FREE_PLAN_REQUIRED") return t("freeRequired");
   if (/LIMIT/.test(code)) return t("limitErr");
   if (/TIMEOUT/.test(code)) return t("timeout");
   if (code === "WORD_TOO_LONG") return t("wordLong");
@@ -221,17 +237,17 @@ async function makeAudio() {
   if (!API || !serverVoices.some(v => v.id === voice && v.lang === S.tl)) { setServerStatus(API ? "noSrvVoice" : "mp3off"); return; }
   stop(); resetAudio(); const id = ++generationId;
   const op = { controller:new AbortController(), context:null, timer:null, url:"" }; generation = op;
-  op.timer = setTimeout(() => op.controller.abort(), 180000); setServerStatus("busy"); controls();
+    op.timer = setTimeout(() => op.controller.abort(), personal ? 270000 : 180000); setServerStatus("busy"); controls();
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error("INVALID_AUDIO");
     op.context = new AudioContextClass();
     const response = await fetch(API + "/api/tts", {
       method:"POST", headers:{ "Content-Type":"application/json" }, signal:op.controller.signal,
-      body:JSON.stringify({ text, lang:S.tl, engine:"azure", voice, rate:S.rate, pitch:S.pitch, volume:S.vol })
+      body:JSON.stringify({ text, lang:S.tl, engine:ENGINE, voice, rate:personal ? 1 : S.rate, pitch:personal ? 1 : S.pitch, volume:S.vol })
     });
     if (id !== generationId) return;
-    if (!response.ok) { let code = "AZURE_UNAVAILABLE"; try { code = (await response.json()).error || code; } catch { /* generic */ } throw new Error(response.status === 429 ? "RATE_LIMIT" : code); }
+    if (!response.ok) { let code = "AZURE_UNAVAILABLE"; try { code = (await response.json()).error || code; } catch { /* generic */ } throw new Error(response.status === 429 && code !== "CREDIT_LIMIT" ? "RATE_LIMIT" : code); }
     if (!/^audio\/mpeg(?:;|$)/i.test(response.headers.get("content-type") || "")) throw new Error("INVALID_AUDIO");
     const bytes = await response.arrayBuffer();
     if (id !== generationId) return;
@@ -245,8 +261,9 @@ async function makeAudio() {
     const audio = $("au"); audio.src = op.url; audio.load();
     await waitForAudio(audio, op.controller.signal);
     if (id !== generationId) return;
-    audioUrl = op.url; op.url = ""; audio.hidden = false;
-    $("dl").href = audioUrl; $("dl").download = `soile-${new Date().toISOString().slice(0,10)}.mp3`; $("dl").hidden = false;
+    audioUrl = op.url; op.url = ""; audio.hidden = false; audio.volume = personal ? S.vol/100 : 1;
+    $("dl").href = audioUrl; $("dl").download = `soile-${personal ? "elevenlabs.io-" : ""}${new Date().toISOString().slice(0,10)}.mp3`; $("dl").hidden = false;
+    $("attribution").hidden = !personal;
     setServerStatus("okAudio");
   } catch (error) {
     if (id !== generationId) return;
@@ -254,7 +271,7 @@ async function makeAudio() {
   } finally {
     clearTimeout(op.timer); if (op.url) URL.revokeObjectURL(op.url);
     op.context?.close().catch(() => {});
-    if (id === generationId) { generation = null; controls(); }
+    if (id === generationId) { generation = null; controls(); if (personal) loadServerVoices(); }
   }
 }
 $("mk").onclick = makeAudio; $("mc").onclick = () => cancelGeneration(); $("retry").onclick = loadServerVoices;
@@ -265,7 +282,7 @@ $("ui").onchange = event => { S.ui = event.target.value; localize(); };
 $("tl").onchange = event => { S.tl = event.target.value; stop(); cancelGeneration(false); setServerStatus(); save(); localize(); };
 $("voice").onchange = event => { S.voice[S.tl] = event.target.value; save(); };
 $("sv").onchange = event => { S.serverVoice[S.tl] = event.target.value; save(); };
-for (const key of ["rate", "pitch", "vol"]) $(key).oninput = event => { S[key] = Number(event.target.value); save(); sliders(); };
+for (const key of ["rate", "pitch", "vol"]) $(key).oninput = event => { S[key] = Number(event.target.value); if (personal && key === "vol") $("au").volume = S.vol/100; save(); sliders(); };
 $("reset").onclick = () => {
   S.rate = 1; S.pitch = 1; S.vol = 100; S.voice = {}; S.serverVoice = {};
   save(); sliders(); renderBrowserVoices(); renderServerVoices();
@@ -298,6 +315,7 @@ $("file").onchange = async event => {
   } catch { if (id === fileRun) setStatus("fileError"); }
 };
 
+if (personal) { S.rate = 1; S.pitch = 1; }
 save(); sliders(); localize(); controls(); setStatus("idle"); loadServerVoices();
 if (supported) {
   loadBrowserVoices(); window.speechSynthesis.addEventListener("voiceschanged", loadBrowserVoices);
