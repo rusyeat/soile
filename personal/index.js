@@ -71,8 +71,21 @@ async function eleven(env, path, init = {}, signal, audio = false) {
       headers:{ "Content-Type":"application/json", ...init.headers, "xi-api-key":env.ELEVENLABS_API_KEY }
     });
     if (!response.ok) {
-      await response.body?.cancel();
-      throw new PersonalError(response.status === 429 ? 429 : 502, response.status === 429 ? "UPSTREAM_RATE_LIMIT" : "ELEVENLABS_ERROR");
+      let reason = "";
+      const reader = response.body?.getReader();
+      if (reader) {
+        try {
+          let raw = "", size = 0; const decoder = new TextDecoder();
+          for (;;) { const {done,value}=await reader.read(); if(done)break; size+=value.length; if(size>4096){await reader.cancel();raw="";break;} raw+=decoder.decode(value,{stream:true}); }
+          const candidate = JSON.parse(raw+decoder.decode())?.detail?.status;
+          if (["missing_permissions","invalid_api_key","quota_exceeded","detected_unusual_activity","rate_limit_exceeded","invalid_model_id","voice_not_found","subscription_error","payment_required"].includes(candidate)) reason=candidate;
+        } catch { /* Never forward arbitrary upstream messages or credentials. */ }
+        finally { reader.releaseLock(); }
+      }
+      const code = response.status===429 ? "UPSTREAM_RATE_LIMIT" : reason==="missing_permissions" ? "ELEVENLABS_PERMISSION_REQUIRED" : response.status===401 ? "ELEVENLABS_KEY_REJECTED" : "ELEVENLABS_ERROR";
+      const error = new PersonalError(response.status === 429 ? 429 : 502,code);
+      error.upstreamStatus=response.status; error.reason=reason;
+      throw error;
     }
     const reader = response.body?.getReader(); if (!reader) throw new PersonalError(502, "INVALID_RESPONSE");
     const parts = []; let size = 0;
@@ -120,6 +133,21 @@ async function listVoices(env, signal) {
   return data.voices.filter(v => v.category === "premade" && /^[A-Za-z0-9_-]{1,100}$/.test(v.voice_id) && typeof v.name === "string")
     .flatMap(v => langs.map(lang => ({engine:"elevenlabs",id:v.voice_id,name:v.name + " · Eleven v3",lang,gender:v.labels?.gender || ""})));
 }
+async function setupStatus(env, signal) {
+  const checks = [
+    ["subscription","user_read","/v1/user/subscription"],
+    ["models","models_read","/v1/models"],
+    ["voices","voices_read","/v2/voices?voice_type=default&category=premade&page_size=100&include_total_count=false"]
+  ];
+  const results = await Promise.all(checks.map(async ([name,permission,path])=>{
+    try {
+      const data=await eleven(env,path,{},signal);
+      const details=name==="subscription" ? {tier:data.tier,used:data.character_count,limit:data.character_limit} : name==="models" ? {v3:Array.isArray(data)&&data.some(m=>m.model_id==="eleven_v3")} : {count:Array.isArray(data.voices)?data.voices.length:0};
+      return [name,{ok:true,...details}];
+    } catch(error) {return [name,{ok:false,error:error instanceof PersonalError?error.code:"SERVICE_UNAVAILABLE",upstreamStatus:error.upstreamStatus||null,reason:error.reason||null,permission}];}
+  }));
+  return Object.fromEntries(results);
+}
 async function generate(request, env) {
   const input = await readJson(request);
   if (input?.engine !== "elevenlabs" || input.rate !== 1 || input.pitch !== 1) throw new PersonalError(400, "INVALID_SETTINGS");
@@ -166,6 +194,8 @@ export default {
       } else if (path === "/api/voices" && request.method === "GET") {
         const [voices, remaining] = await Promise.all([listVoices(env, request.signal), remainingCredits(env, request.signal)]);
         response = Response.json({ voices, remaining });
+      } else if (path === "/api/setup-status" && request.method === "GET") {
+        response = Response.json(await setupStatus(env,request.signal));
       } else if (path === "/api/tts" && request.method === "POST") response = await generate(request, env);
       else if (path.startsWith("/api/")) throw new PersonalError(405, "METHOD_NOT_ALLOWED");
       else if (request.method === "GET" && ["/", "/index.html", "/app.js", "/shared.js", "/translations.js", "/icon.svg"].includes(path)) response = await env.ASSETS.fetch(request);

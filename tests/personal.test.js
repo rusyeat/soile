@@ -82,7 +82,14 @@ test("insufficient credits, removed/library voice and unsupported settings do no
 });
 test("keys and upstream errors never appear in responses",async t=>{
   const {generate,env}=setup(t);t.mock.method(globalThis,"fetch",async()=>new Response(env.ELEVENLABS_API_KEY,{status:401}));
-  const response=await generate();assert.equal(response.status,502);assert.deepEqual(await response.json(),{error:"ELEVENLABS_ERROR"});
+  const response=await generate();assert.equal(response.status,502);assert.deepEqual(await response.json(),{error:"ELEVENLABS_KEY_REJECTED"});
+});
+test("authenticated setup diagnostics identify missing scopes without forwarding upstream messages",async t=>{
+  const {env,request}=setup(t);
+  t.mock.method(globalThis,"fetch",async()=>Response.json({detail:{status:"missing_permissions",message:env.ELEVENLABS_API_KEY}},{status:401}));
+  const response=await personal.fetch(await request("/api/setup-status"),env);const text=await response.text();assert(!text.includes(env.ELEVENLABS_API_KEY));
+  const data=JSON.parse(text);assert.equal(data.models.permission,"models_read");assert.equal(data.models.reason,"missing_permissions");assert.equal(data.models.upstreamStatus,401);
+  const unauthorized=await personal.fetch(new Request(origin+"/api/setup-status"),env);assert.equal(unauthorized.status,401);
 });
 test("ten hourly owner requests exhaust the generation limit before provider access",async t=>{
   const {values,generate,calls}=setup(t);
